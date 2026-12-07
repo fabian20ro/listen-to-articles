@@ -466,6 +466,23 @@ describe('update-precache', () => {
     expect(rewritten).not.toContain('./assets/apple-old.png');
   });
 
+  it('rewrites only the 192x192 icon link — other icon sizes pass through unchanged', () => {
+    const html = `
+      <link rel="manifest" href="./assets/manifest-xyz.json">
+      <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+      <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png">
+    `;
+
+    const rewritten = rewriteIndexHtmlForStableAssets(html);
+
+    // The 192x192 link is rewritten to the stable path...
+    expect(rewritten).toContain('<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">');
+    expect(rewritten).not.toContain('./assets/icon-192.png');
+    // ...while the 512x512 link is not matched by the stable-icon regex and
+    // must survive verbatim (the script intentionally only stabilizes the 192x192 icon).
+    expect(rewritten).toContain('<link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png">');
+  });
+
   it('replaces icons wholesale in renderStableManifest — old refs gone from parsed manifest', () => {
     const source = JSON.stringify({
       name: 'Pixel Reader',
