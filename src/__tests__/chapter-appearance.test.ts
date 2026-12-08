@@ -55,4 +55,25 @@ describe('chapter playback appearance', () => {
     expect(appearance(ranges[0].li)).toEqual(firstIdle);
     expect(appearance(ranges[1].li)).toEqual(secondIdle);
   });
+
+  it('shows a non-interactive empty-state marker and keeps the button enabled for heading-less articles', () => {
+    document.body.innerHTML = `
+      <article><p class="paragraph" data-index="0">Just a paragraph.</p></article>
+      <button>Chapters</button><ul class="chapters-list"></ul>`;
+    const list = document.querySelector('ul')!;
+    const btn = document.querySelector('button')!;
+    const ranges = buildChaptersList({
+      articleText: document.querySelector('article')!,
+      chaptersList: list,
+      chaptersBtn: btn,
+      chaptersFilter: { clear() {} } as never,
+      tts: { jumpToParagraph() {} } as never,
+    });
+    expect(ranges).toEqual([]);
+    expect(btn.disabled).toBe(false);
+    const empty = list.querySelector('.chapter-item--empty');
+    expect(empty).not.toBeNull();
+    expect(empty!.textContent).toBe('No chapters found');
+    expect(empty!.classList.contains('chapter-item')).toBe(true);
+  });
 });

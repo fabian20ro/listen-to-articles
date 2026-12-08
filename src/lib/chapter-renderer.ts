@@ -46,7 +46,12 @@ export function buildChaptersList(options: ChapterRendererOptions): ChapterRange
   chaptersFilter.clear();
 
   if (articleText.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6').length === 0) {
-    (chaptersBtn as HTMLButtonElement).disabled = true;
+    (chaptersBtn as HTMLButtonElement).disabled = false;
+    chaptersList.innerHTML = '';
+    const empty = document.createElement('li');
+    empty.className = 'chapter-item chapter-item--empty';
+    empty.textContent = 'No chapters found';
+    chaptersList.appendChild(empty);
     return [];
   }
 
