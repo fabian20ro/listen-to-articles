@@ -1353,16 +1353,28 @@ describe('chapter-renderer', () => {
     const items = chaptersList.querySelectorAll<HTMLElement>('.chapter-item');
     expect(items).toHaveLength(2);
 
+    items.forEach((li) => {
+      (li as any).scrollIntoView = vi.fn();
+    });
+    const scrollSpies = Array.from(items).map((li) => (li as any).scrollIntoView as ReturnType<typeof vi.fn>);
+
     highlightActiveChapter(chaptersList, 1, ranges);
     expect(items[0].classList.contains('chapter-item--active')).toBe(true);
     expect(items[1].classList.contains('chapter-item--active')).toBe(false);
+    expect(scrollSpies[0]).toHaveBeenCalledTimes(1);
+    expect(scrollSpies[0]).toHaveBeenCalledWith({ block: 'nearest' });
+    expect(scrollSpies[1]).not.toHaveBeenCalled();
 
     highlightActiveChapter(chaptersList, 2, ranges);
     expect(items[0].classList.contains('chapter-item--active')).toBe(false);
     expect(items[1].classList.contains('chapter-item--active')).toBe(true);
+    expect(scrollSpies[0]).toHaveBeenCalledTimes(1);
+    expect(scrollSpies[1]).toHaveBeenCalledTimes(1);
 
     highlightActiveChapter(chaptersList, -1, ranges);
     expect(items[0].classList.contains('chapter-item--active')).toBe(false);
     expect(items[1].classList.contains('chapter-item--active')).toBe(false);
+    expect(scrollSpies[0]).toHaveBeenCalledTimes(1);
+    expect(scrollSpies[1]).toHaveBeenCalledTimes(1);
   });
 });
