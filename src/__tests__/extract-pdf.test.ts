@@ -411,6 +411,17 @@ describe('parsePdfFromArrayBuffer - happy path integration', () => {
     expect(result.title).toBe('document-name'); // filename without extension used as title
   });
 
+  it('should fall back to the default title when the basename is empty (URL ends with a path separator)', async () => {
+    setupMockPdf(1, {}, () => [
+      { str: 'Some content here for the article.', transform: [1, 0, 0, 1, 0, 700], height: 12 }
+    ]);
+
+    const buffer = new ArrayBuffer(1024);
+    const result = await parsePdfFromArrayBuffer(buffer, 'folder/');
+
+    expect(result.title).toBe('PDF Document');
+  });
+
   it('should derive the title from the basename when the filename contains a path separator (regression: slash branch untested)', async () => {
     setupMockPdf(1, {}, () => [
       { str: 'Some content here for the article.', transform: [1, 0, 0, 1, 0, 700], height: 12 }

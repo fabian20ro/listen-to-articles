@@ -145,6 +145,9 @@ export function highlightActiveChapter(
   for (const range of ranges) {
     if (paragraphIndex >= range.start && paragraphIndex <= range.end) {
       range.li.classList.add('chapter-item--active');
+      if (typeof range.li.scrollIntoView === 'function') {
+        range.li.scrollIntoView({ block: 'nearest' });
+      }
       return;
     }
   }
